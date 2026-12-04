@@ -19,7 +19,7 @@
   }
   function stress(b, a) {
     const h = v => v / b * 100;
-    return `<div class="viz-stress"><div class="col"><div class="pillar" style="--h:${h(b)}%"><b>${b} 萬</b></div><span>目前</span></div><div class="arrow">→</div><div class="col"><div class="pillar warn" style="--h:${h(a)}%;--delay:.5s"><b>${E().round(a)} 萬</b></div><span>AI 產業跌 30%</span></div></div>`;
+    return `<div class="viz-stress"><div class="col"><div class="pillar" style="--hh:${h(b) * 0.075}em"><b>${b} 萬</b></div><span>目前</span></div><div class="arrow">→</div><div class="col"><div class="pillar warn" style="--hh:${h(a) * 0.075}em;--delay:.5s"><b>${E().round(a)} 萬</b></div><span>AI 產業跌 30%</span></div></div>`;
   }
   function line(rows, cmp) {
     const W = 520, H = 220, P = 30;
@@ -33,7 +33,7 @@
   }
   function compare(items) {
     const max = Math.max(...items.map(i => i.value), 1);
-    return `<div class="viz-compare">${items.map((i, k) => `<div class="col"><div class="pillar ${k ? "good" : "warn"}" style="--h:${Math.max(i.value / max * 100, 3)}%;--delay:${k * .5}s"><b>${i.value ? i.value + " 萬" : "0 元"}</b></div><span>${esc(i.label)}</span></div>`).join("")}</div>`;
+    return `<div class="viz-compare">${items.map((i, k) => `<div class="col"><div class="pillar ${k ? "good" : "warn"}" style="--hh:${Math.max(i.value / max * 100, 3) * 0.075}em;--delay:${k * .5}s"><b>${i.value ? i.value + " 萬" : "0 元"}</b></div><span>${esc(i.label)}</span></div>`).join("")}</div>`;
   }
   function timeline(items) {
     return `<div class="viz-timeline">${items.map((i, k) => `<div class="node" style="--delay:${k * .4}s"><i></i><b>${esc(i.label)}</b><span>${i.date}</span><em>${i.value} 萬</em></div>`).join('<div class="link"></div>')}</div>`;
