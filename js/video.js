@@ -15,7 +15,7 @@
   }
   function bars(items) {
     const max = Math.max(...items.map(i => Math.abs(i.value)));
-    return `<div class="viz-bars">${items.map((i, k) => `<div class="bar-row"><span>${esc(i.label)}</span><div class="bar"><i style="--w:${Math.abs(i.value) / max * 100}%;--delay:${k * .25}s"></i></div><b>${i.value < 0 ? "−" : ""}${pctTxt(i.value)}</b></div>`).join("")}</div>`;
+    return `<div class="viz-bars">${items.map((i, k) => `<div class="bar-row"><span>${esc(i.label)}</span><div class="bar"><i style="--w:${Math.abs(i.value) / max * 100}%;--delay:${k * .25}s"></i></div><b>${i.value < 0 ? "-" : ""}${pctTxt(i.value)}</b></div>`).join("")}</div>`;
   }
   function stress(b, a) {
     const h = v => v / b * 100;
@@ -52,7 +52,7 @@
     const t = a.type;
     switch (seg.role) {
       case "開場": return `<div class="viz-title"><small>給 ${esc(c.name)} 的專屬說明</small><b>${esc({ E1: "這幾天，你的資產怎麼了？", E2: "你的 ETF 裡，到底買了什麼？", E3: "退休後，每月可以安心花多少？", E4: "教育金怎麼給，最省稅？", E5: "這段時間，你的錢發生了什麼？" }[t])}</b></div>`;
-      case "現況": return bigNumber(g(t + ".total"), t === "E3" ? "金融資產（含授權他行）" : "目前總資產", t === "E1" ? `近 5 日 −${pctTxt(g("E1.r5"))}` : t === "E2" ? `近 30 日 −${pctTxt(g("E2.r30"))}` : t === "E5" ? `比上次聯繫多 ${g("E5.change")} 萬` : "");
+      case "現況": return bigNumber(g(t + ".total"), t === "E3" ? "金融資產（含授權他行）" : "目前總資產", t === "E1" ? `近 5 日 -${pctTxt(g("E1.r5"))}` : t === "E2" ? `近 30 日 -${pctTxt(g("E2.r30"))}` : t === "E5" ? `比上次聯繫多 ${g("E5.change")} 萬` : "");
       case "發現":
         if (t === "E2") return donut(a.viz.value, a.viz.threshold, a.viz.label);
         if (t === "E1") return bars(a.viz.items);
@@ -63,7 +63,7 @@
         if (t === "E2") return stress(a.viz.stress.before, a.viz.stress.after);
         if (t === "E3") return line(a.viz.rows, a.viz.compare);
         if (t === "E4") return compare(a.viz.items);
-        if (t === "E1") return bigNumber(g("E1.r30") * -100 > 0 ? E().round(Math.abs(g("E1.loss5"))) : 0, "近 5 日帳面變化（未實現）", `近 30 日 −${pctTxt(g("E1.r30"))}`);
+        if (t === "E1") return bigNumber(g("E1.r30") * -100 > 0 ? E().round(Math.abs(g("E1.loss5"))) : 0, "近 5 日帳面變化（未實現）", `近 30 日 -${pctTxt(g("E1.r30"))}`);
         return bigNumber(g("E5.idle"), "閒置活存", `${g("E5.cd")} 萬定存 ${g("E5.cdDays")} 天後到期`);
       case "選項": return options(seg.text);
       default: return `<div class="viz-next"><button>我看懂了</button><button>我有問題</button><button class="pri">預約理專</button></div>`;
@@ -130,16 +130,27 @@
     }
     speakerOf(i) { return this.o.style === "anime" ? (i === 0 || i === 5 ? "advisor" : "mascot") : "narrator"; }
     speak(seg, i) {
-      const v = this.o.voice;
+      const v = this.o.voice, sp = this.speakerOf(i);
       const files = this.o.voiceFiles || [];
-      if (files[i]) { this.audio = new Audio(files[i]); this.audio.playbackRate = this.o.speed; this.audio.play().catch(() => {}); return; }
-      if (v === "mute" || !window.speechSynthesis) return;
+      const man = window.VOICE_MANIFEST || {};
+      const key = vhash((sp === "advisor" ? "advisor|" : "mascot|") + seg.text);
+      const src = files[i] || (v !== "mute" && man[key] ? "assets/voice/" + man[key] : null);
+      if (src) { this.audio = new Audio(src); this.audio.playbackRate = this.o.speed; this.audio.play().catch(() => this.tts(seg, sp)); return; }
+      if (v === "mute") return;
+      this.tts(seg, sp);
+    }
+    tts(seg, sp) {
+      if (!window.speechSynthesis) return;
       try {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(seg.text.replace(/萬/g, "萬"));
-        u.lang = "zh-TW"; u.rate = Math.min(2, 1.05 * this.o.speed);
-        const sp = this.speakerOf(i); u.pitch = sp === "mascot" ? 1.45 : 1;
-        const vs = speechSynthesis.getVoices().filter(x => /zh[-_]TW/i.test(x.lang)); if (vs.length) u.voice = sp === "advisor" && vs[1] ? vs[1] : vs[0];
+        const lively = this.o.voice !== "calm";
+        const text = lively && sp !== "advisor" ? seg.text.replace(/。/g, "！") : seg.text;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-TW";
+        u.rate = Math.min(2, (lively ? 1.12 : 0.98) * this.o.speed);
+        u.pitch = sp === "advisor" ? 1.0 : lively ? 1.35 : 1.05;
+        const voice = Video.pickVoice(sp, this.o.voiceName);
+        if (voice) u.voice = voice;
         speechSynthesis.speak(u);
       } catch (e) { /* 無語音 */ }
     }
@@ -186,5 +197,25 @@
     }
   }
 
-  window.Video = { Player, mascot, advisor };
+  function vhash(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, "0"); }
+
+  /* 自動挑選最自然的中文語音：Edge 的 Natural／Online 語音優先 */
+  function voices() { return window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^zh/i.test(v.lang)) : []; }
+  function score(v, sp) {
+    let s = 0; const n = v.name;
+    if (/zh[-_]TW/i.test(v.lang)) s += 30; else if (/zh[-_]HK/i.test(v.lang)) s += 5; else s += 10;
+    if (/Natural|Online|Neural/i.test(n)) s += 40;
+    if (sp === "advisor") { if (/YunJhe|Yunxi|Yunyang|Zhiwei|男/i.test(n)) s += 25; }
+    else { if (/HsiaoYu|HsiaoChen|Xiaoxiao|Xiaoyi|Meijia|美佳|曉/i.test(n)) s += 25; if (/HsiaoYu|Xiaoyi/i.test(n)) s += 8; }
+    if (/Google/i.test(n)) s += 12;
+    return s;
+  }
+  function pickVoice(sp, forced) {
+    const vs = voices(); if (!vs.length) return null;
+    if (forced && sp !== "advisor") { const f = vs.find(v => v.name === forced); if (f) return f; }
+    return vs.slice().sort((a, b) => score(b, sp) - score(a, sp))[0];
+  }
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => document.dispatchEvent(new Event("voices-ready"));
+
+  window.Video = { Player, mascot, advisor, voices, pickVoice, vhash };
 })();
