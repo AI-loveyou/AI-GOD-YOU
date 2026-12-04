@@ -43,7 +43,7 @@
       if (t.trade.length) notes.push({ lv: "mid", text: `交易指示用語：${t.trade.join("、")}` });
       const bad = nums.filter(x => !x.ok);
       if (bad.length) notes.push({ lv: "mid", text: `數字與引擎不符：${bad.map(x => x.raw).join("、")}` });
-      if (!r.pass) notes.push({ lv: "low", text: `AI 初檢：${r.flags.join("、")}` });
+      if (!r.pass) notes.push({ lv: "low", text: `AI 初檢（僅供參考）：${r.flags.join("、")}` });
       return { n: s.n, terms: t, nums, badNums: bad, review: r, notes, len: s.text.length };
     });
     const len = script.segments.reduce((t, s) => t + s.text.length, 0);

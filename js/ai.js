@@ -151,9 +151,9 @@
   /* 模擬 Haiku 合規初檢 */
   function aiReview(text) {
     const flags = [];
-    if (/(一定|保證|穩賺|必賺)/.test(text)) flags.push("出現過度承諾用語");
-    if (/(立刻|趁現在|馬上)/.test(text)) flags.push("可能造成急迫感");
-    if (/(下跌|跌幅|壓力測試)/.test(text) && !/(不是預測|示意|帳面|壓力測試)/.test(text)) flags.push("提到下跌但未說明情境性質");
+    if (/(一定|保證|穩賺|必賺)/.test(text)) flags.push("可能出現過度承諾用語");
+    if (/(立刻|趁現在|馬上)/.test(text)) flags.push("可能造成客戶急迫感");
+    if (/(下跌|跌幅|壓力測試)/.test(text) && !/(不是預測|示意|帳面|壓力測試)/.test(text)) flags.push("可能提到下跌但未說明情境性質");
     return { pass: flags.length === 0, flags };
   }
 

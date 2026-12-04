@@ -50,7 +50,7 @@
     if (o.level === 5) return "請客戶重新授權";
     if (!o.events.length) return "維持定期關心";
     const per = A.personalize(c, E.analyze(c, c.events[0]));
-    return c.contact === "線上" ? `傳送${per.decisions[0].value}・${per.decisions[2].value === "60 秒精簡版" ? "60 秒" : "2 分鐘"}` : "安排面談，影片作會前資料";
+    return c.contact === "線上" ? `傳送影片・${per.decisions[2].value === "60 秒精簡版" ? "60 秒" : "2 分鐘"}` : "安排面談，影片作會前資料";
   }
 
   /* ---------- 客戶總覽 ---------- */
@@ -187,7 +187,7 @@
         ${line(ck.trade ? "warn" : "pass", "交易指示用語", ck.trade ? `${ck.trade} 處（買進、申購等），請確認` : "未出現交易指示")}
         ${line(ck.numbers ? "warn" : "pass", "數字比對", ck.numbers ? `${ck.numbers} 個數字與引擎不符` : ck.overrides ? `全部對得上（含 ${ck.overrides} 處理專修改）` : "每個數字都對得上計算引擎")}
         ${line(ck.lengthOk ? "pass" : "warn", "長度", `全文 ${ck.length} 字・約 ${Math.round(ck.length / 4)} 秒`)}
-        ${line(ck.aiFlags ? "warn" : "pass", "AI 合規初檢", ck.aiFlags ? `${ck.aiFlags} 段有提醒` : "未發現誤導或過度承諾")}</ul>
+        ${line(ck.aiFlags ? "warn" : "pass", "AI 合規初檢", ck.aiFlags ? `${ck.aiFlags} 段可能有疑慮，請理專判斷` : "未發現可能的誤導或過度承諾")}</ul>
         <div class="approve">${S.approved ? `<p class="ok-line">✓ 已由王理專核准<br><small>${S.approvedAt}・版本 v${S.script.version}</small></p><button class="btn sm" data-unlock>解鎖修改（留下紀錄）</button>` :
         `<label class="sign"><input type="checkbox" id="sign" ${allOk ? "" : "disabled"}> 我已審閱內容，內容符合客戶狀況</label>
         <button class="btn pri block" id="approve" disabled>核准講稿</button><p class="small muted">${allOk ? "勾選聲明後即可核准" : `尚有 ${S.script.segments.filter(s => s.status !== "ok").length} 段未確認`}</p>`}</div>
@@ -390,14 +390,37 @@
         <tr><td>下單、轉帳</td><td>高</td><td>系統沒有這個權限</td></tr></table></details>`;
     }
     const last = cs[cs.length - 1];
-    return `<section class="card rec-head"><div><p class="eyebrow">互動紀錄</p><h1>${esc(c.name)} <small>${c.risk}・${c.contact === "線上" ? "線上接觸" : "實體接觸"}</small></h1></div>
-      <select id="rec-client">${D.clients.map(x => `<option value="${x.id}" ${x.id === id ? "selected" : ""}>${x.name}</option>`).join("")}</select></section>
+    return recOverview() + `<section class="rec-detail" id="rec-detail"><div class="sec-title"><h2>客戶詳細紀錄</h2><span class="muted small">選擇客戶查看完整互動、待辦、授權與稽核軌跡</span></div>
+      <section class="card rec-head"><div><p class="eyebrow">客戶</p><h1>${esc(c.name)} <small>${c.risk}・${c.contact === "線上" ? "線上接觸" : "實體接觸"}</small></h1></div>
+      <label class="rec-filter">篩選客戶 <select id="rec-client">${D.clients.map(x => `<option value="${x.id}" ${x.id === id ? "selected" : ""}>${x.name}・${x.tag}</option>`).join("")}</select></label></section>
       <section class="sum"><div class="card"><span>上次互動</span><b>${last ? last.date.replace(/-/g, "/") : "—"}</b><small>${last ? esc(last.type) : ""}</small></div>
         <div class="card"><span>說明影片</span><b>${sv ? (sv.watched ? "已看完" : "已傳送") : "—"}</b><small>${sv ? (sv.channel === "line" ? "LINE 官方帳號" : "網銀訊息匣") : "尚未傳送"}</small></div>
         <div class="card"><span>客戶回覆</span><b>${sv && sv.resp ? esc(sv.resp) : "—"}</b><small>${sv && sv.resp ? "已建立待辦" : ""}</small></div>
         <div class="card"><span>待辦</span><b>${todos.filter(t => !t.done).length}</b><small>未完成</small></div></section>
       <div class="subtabs">${tabs.map(([k, n]) => `<button class="${S.rec === k ? "on" : ""}" data-rec="${k}">${n}</button>`).join("")}</div>
-      <section class="card">${body}</section>`;
+      <section class="card">${body}</section></section>`;
+  }
+
+  /* 互動紀錄總覽：所有客戶 */
+  function recOverview() {
+    const all = []; D.clients.forEach(c => (S.contacts[c.id] || []).forEach((k, i) => all.push({ c, k, i })));
+    all.sort((x, y) => (y.k.date + (y.k.time || "")).localeCompare(x.k.date + (x.k.time || "")) || y.i - x.i);
+    const sent = Object.keys(S.sent), watched = sent.filter(id => S.sent[id].watched).length, replied = sent.filter(id => S.sent[id].resp).length;
+    const openTodos = Object.values(S.todos).flat().filter(t => !t.done).length;
+    const days = d => Math.round((new Date(D.today) - new Date(d)) / 86400000);
+    const lastOf = c => { const cs = S.contacts[c.id] || []; return cs.length ? cs.reduce((m, k) => (k.date > m.date ? k : m)) : null; };
+    const rows = D.clients.map(c => ({ c, l: lastOf(c) })).sort((x, y) => (x.l ? x.l.date : "").localeCompare(y.l ? y.l.date : ""));
+    return `<section class="rec-over"><div class="sec-title"><h2>互動總覽</h2><span class="muted small">所有客戶，資料日 ${D.today}</span></div>
+      <section class="sum five"><div class="card"><span>今日傳送影片</span><b>${sent.length}</b><small>網銀＋LINE</small></div>
+        <div class="card"><span>已看完</span><b>${watched}</b><small>${sent.length ? Math.round(watched / sent.length * 100) + "% 完成率" : "—"}</small></div>
+        <div class="card"><span>客戶回覆</span><b>${replied}</b><small>看懂／提問／預約</small></div>
+        <div class="card"><span>待辦未完成</span><b>${openTodos}</b><small>由客戶回覆自動建立</small></div>
+        <div class="card"><span>超過 180 天未互動</span><b>${rows.filter(r => r.l && days(r.l.date) >= 180).length}</b><small>位客戶</small></div></section>
+      <div class="over-grid">
+        <section class="card"><h3>近期互動</h3><ol class="feed">${all.slice(0, 8).map(({ c, k }) => `<li data-pick="${c.id}"><b>${esc(c.name)}</b><span class="tag">${esc(k.type)}</span><p>${esc(k.summary)}</p><small class="muted">${k.date.replace(/-/g, "/")}${k.time ? " " + k.time : ""}</small></li>`).join("")}</ol></section>
+        <section class="card"><h3>客戶互動狀態 <small class="muted">依上次互動由舊到新</small></h3><table class="calc status-tbl"><tr><th>客戶</th><th>接觸偏好</th><th>上次互動</th><th>說明影片</th><th class="n">待辦</th></tr>
+          ${rows.map(({ c, l }) => { const sv = S.sent[c.id]; const td = (S.todos[c.id] || []).filter(t => !t.done).length; return `<tr data-pick="${c.id}"><td><b>${esc(c.name)}</b></td><td>${contactChip(c)}</td><td>${l ? `${l.date.replace(/-/g, "/")}<small class="muted">　${days(l.date)} 天前</small>` : "—"}</td><td>${sv ? (sv.resp ? `已回覆「${esc(sv.resp)}」` : sv.watched ? "已看完" : "已傳送") : '<span class="muted">—</span>'}</td><td class="n">${td || "—"}</td></tr>`; }).join("")}</table></section>
+      </div></section>`;
   }
   function trailTable(rows) {
     return `<table class="calc trail"><tr><th>時間</th><th>人員</th><th>動作</th><th>對象</th><th>修改前雜湊</th><th>修改後雜湊</th></tr>${rows.slice().reverse().map(r => `<tr><td>${r.t}</td><td>${esc(r.who)}</td><td><span class="tag">${r.action}</span></td><td><code>${esc(r.target)}</code></td><td><code>${r.h1}</code></td><td><code>${r.h2}</code></td></tr>`).join("") || '<tr><td colspan="6" class="muted">尚無紀錄</td></tr>'}</table><p class="small muted">只能新增、不能修改或刪除。</p>`;
@@ -419,6 +442,8 @@
 
   document.addEventListener("click", e => {
     if (!e.target.closest("#pop") && !e.target.closest("[data-pop]") && !e.target.closest("mark.num-mark")) closePop();
+    const pk = e.target.closest("[data-pick]");
+    if (pk && !e.target.closest("button")) { S.recClient = pk.dataset.pick; render(); const el = $("#rec-detail"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const t = e.target.closest("button, [data-row], mark.num-mark"); if (!t) return;
     const d = t.dataset;
     if (d.nav) return go(d.nav);
@@ -503,7 +528,7 @@
     if (t.id === "fit") { S.video.fit = t.checked; render(); }
     if (t.id === "voiceName") { S.video.voiceName = t.value; if (player) player.o.voiceName = t.value; }
     if (t.id === "mp3") { S.video.files = [...t.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map(f => URL.createObjectURL(f)); S.video.made = false; render(); }
-    if (t.id === "rec-client") { S.recClient = t.value; render(); }
+    if (t.id === "rec-client") { S.recClient = t.value; render(); const el = $("#rec-detail"); if (el) el.scrollIntoView({ block: "start" }); }
     if (t.id === "auditAll") { S.auditAll = t.checked; render(); }
     if (t.dataset.todo) { const id = S.recClient || S.clientId; S.todos[id][+t.dataset.todo].done = t.checked; render(); }
   });
