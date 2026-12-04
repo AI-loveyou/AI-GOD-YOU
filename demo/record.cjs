@@ -1,4 +1,4 @@
-/* 自動操作理專雷達並錄製 Demo 影片
+/* 自動操作客戶邱比特並錄製 Demo 影片
  * 用法：node demo/record.cjs  → 輸出 demo/out/*.webm（再用 ffmpeg 轉 mp4）
  */
 const { chromium } = require("playwright");
@@ -49,7 +49,7 @@ const W = 1600, H = 900;
   const scrollTo = async y => { await p.evaluate(y => window.scrollTo({ top: y, behavior: "smooth" }), y); await wait(700); };
 
   /* 0:00 開場 */
-  await card("華南 × NTU 黑客松・AI BANKING AGENTS", "理專雷達", "理專的 AI 副駕<br>算的交給引擎・說的交給 AI・決定交給理專", 4500);
+  await card("華南 × NTU 黑客松・AI BANKING AGENTS", "客戶邱比特", "理專的 AI 副駕<br>算的交給引擎・說的交給 AI・決定交給理專", 4500);
 
   /* 0:05 客戶總覽 */
   await cap("STEP 1・客戶總覽", "每天早上，計算引擎替每位客戶算一次資產狀況，依急迫程度自動上色");
@@ -112,7 +112,7 @@ const W = 1600, H = 900;
   await cap("法遵稽核", "生成、修改、核准、送出、客戶回覆，每一步都留下只能新增的稽核軌跡");
   await scrollTo(520); await wait(2600);
   await cap("", "");
-  await card("理專雷達", "讓每位客戶都聽懂自己的錢", "華南的 AI 找到對的客戶，理專雷達幫理專把話說到客戶心裡", 4200);
+  await card("客戶邱比特", "讓每位客戶都聽懂自己的錢", "華南的 AI 找到對的客戶，客戶邱比特幫理專把話說到客戶心裡", 4200);
 
   await ctx.close(); await browser.close();
   console.log("done");

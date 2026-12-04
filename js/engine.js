@@ -1,4 +1,4 @@
-/* 理專雷達｜計算引擎：所有數字由程式計算，AI 只能引用這裡的輸出 */
+/* 客戶邱比特｜計算引擎：所有數字由程式計算，AI 只能引用這裡的輸出 */
 (function () {
   const D = window.RADAR_DATA;
   const round = (v, d = 1) => Math.round(v * 10 ** d) / 10 ** d;

@@ -1,4 +1,4 @@
-/* 理專雷達｜AI 層
+/* 客戶邱比特｜AI 層
  * 撰稿（Sonnet）、單段／整份依指示改寫、客製化決策、合規初檢（Haiku）。
  * MODE = "mock"：前端以規則重現模型輸出格式；MODE = "live"：改由後端 /api/scripts 呼叫 Bedrock Converse API。
  * 數字一律取自計算引擎輸出，AI 不做任何計算。

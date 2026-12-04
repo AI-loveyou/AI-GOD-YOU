@@ -1,4 +1,4 @@
-/* 理專雷達｜介面與流程 */
+/* 客戶邱比特｜介面與流程 */
 (function () {
   const D = window.RADAR_DATA, E = window.Engine, A = window.AI, C = window.Checks, V = window.Video;
   const $ = s => document.querySelector(s);
@@ -62,7 +62,7 @@
     const need = counts[0] + counts[1] + counts[2];
     const onlineNeed = rows.filter(r => r.o.level <= 3 && r.c.contact === "線上").length;
     return `<section class="hero">
-      <div><p class="eyebrow">AI RADAR・${D.today}</p><h1>早安，王理專。今天有 <span class="red">${need} 位客戶</span>需要你關心。</h1>
+      <div><p class="eyebrow">AI GOD YOU・${D.today}</p><h1>早安，王理專。今天有 <span class="red">${need} 位客戶</span>需要你關心。</h1>
       <p class="muted">其中 ${onlineNeed} 位偏好線上接觸，AI 已依他們的投資部位、風險屬性與消費習慣備好影片講稿。</p></div>
       ${V.mascot("pose-wave hero-xh")}
     </section>
@@ -383,7 +383,7 @@
     } else {
       const rows = S.auditAll ? S.audit : S.audit.filter(r => r.clientId === id);
       body = `<div class="trail-tools"><label class="small"><input type="checkbox" id="auditAll" ${S.auditAll ? "checked" : ""}> 顯示所有客戶（主管／法遵檢視）</label></div>${trailTable(rows)}
-        <details class="risk-map"><summary>代理 AI 風險分級對照</summary><table class="calc"><tr><th>動作</th><th>風險</th><th>理專雷達的設計</th></tr>
+        <details class="risk-map"><summary>代理 AI 風險分級對照</summary><table class="calc"><tr><th>動作</th><th>風險</th><th>客戶邱比特的設計</th></tr>
         <tr><td>計算指標、標出客戶</td><td>低</td><td>計算引擎自動執行，只有唯讀權限</td></tr>
         <tr><td>生成講稿與影片草稿</td><td>低～中</td><td>數字引用引擎；用語與數字異常醒目提示，理專逐段確認</td></tr>
         <tr><td>送達客戶</td><td>中高（若無人覆核）</td><td>理專核准才可送出；商品建議另需主管覆核</td></tr>
